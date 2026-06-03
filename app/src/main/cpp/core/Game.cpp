@@ -8,7 +8,8 @@
 
 Game::Game() : state(GameState::StartMenu), trudno(false), liczbaZabitych(0), currentRecord(0.0f),
                srodek(ROZMIAR_OKNA / 2.f, ROZMIAR_OKNA / 2.f),
-               player(nullptr), enemyManager(nullptr), octagonManager(nullptr), bulletManager(nullptr) {
+               player(nullptr), enemyManager(nullptr), octagonManager(nullptr), bulletManager(nullptr),
+               isPlayingStartMusic(true) {
     // 1. Inicjalizacja okna i widoku
     sf::VideoMode desktop = sf::VideoMode::getDesktopMode();
     window.create(desktop, "RUNSTAR");
@@ -108,16 +109,15 @@ void Game::processEvents() {
                     resetGame();
                     state = GameState::Playing;
                 }
-            } else if (state == GameState::GameOver) {
-                if (tekstMenu.getGlobalBounds().contains(worldPos)) {
-                    state = GameState::StartMenu;
-                    endMusic.stop(); // Stop death music when returning to menu
-                    startMusic.play();
-                }
-                if (tekstRestart.getGlobalBounds().contains(worldPos)) {
-                    resetGame();
-                    state = GameState::Playing;
-                }
+             } else if (state == GameState::GameOver) {
+                 if (tekstMenu.getGlobalBounds().contains(worldPos)) {
+                     state = GameState::StartMenu;
+                     // Muzyka nie resetuje się - gra dalej
+                 }
+                 if (tekstRestart.getGlobalBounds().contains(worldPos)) {
+                     resetGame();
+                     state = GameState::Playing;
+                 }
             }
         }
     }
@@ -126,35 +126,44 @@ void Game::processEvents() {
 void Game::update(float deltaCzas) {
     if (state != GameState::Playing) return;
 
-    if (player->isExploding()) {
-        player->updateExplosion(deltaCzas);
-        if (player->explosionFinished()) {
-            state = GameState::GameOver;
-            if (startMusic.getStatus() == sf::Music::Playing) startMusic.stop();
-            if (endMusic.getStatus() != sf::Music::Playing) endMusic.play();
+     if (player->isExploding()) {
+         player->updateExplosion(deltaCzas);
+         if (player->explosionFinished()) {
+             state = GameState::GameOver;
 
-            // Konfiguracja tekstow na koniec
-            sf::Time finalTime = gameClock.getElapsedTime();
-            std::stringstream ss;
-            ss << "Czas: " << std::fixed << std::setprecision(2) << finalTime.asSeconds() << " s";
-            tekstCzas.setString(ss.str());
-            tekstCzas.setPosition(ROZMIAR_OKNA / 2.f - tekstCzas.getLocalBounds().width / 2.f,
-                                  ROZMIAR_OKNA / 3.0f - tekstCzas.getLocalBounds().height / 2.f);
+             // Przełączaj między startMusic i endMusic przy każdej śmierci
+             if (isPlayingStartMusic) {
+                 startMusic.stop();
+                 endMusic.play();
+                 isPlayingStartMusic = false;
+             } else {
+                 endMusic.stop();
+                 startMusic.play();
+                 isPlayingStartMusic = true;
+             }
 
-            std::stringstream rekordStream;
-            rekordStream << "Rekord: " << std::fixed << std::setprecision(2) << currentRecord << " s";
-            tekstRekord.setString(rekordStream.str());
-            tekstRekord.setPosition(ROZMIAR_OKNA / 2.f - tekstRekord.getLocalBounds().width / 2.f,
-                                    ROZMIAR_OKNA / 2.5f - tekstRekord.getLocalBounds().height / 2.f);
+             // Konfiguracja tekstow na koniec
+             sf::Time finalTime = gameClock.getElapsedTime();
+             std::stringstream ss;
+             ss << "Czas: " << std::fixed << std::setprecision(2) << finalTime.asSeconds() << " s";
+             tekstCzas.setString(ss.str());
+             tekstCzas.setPosition(ROZMIAR_OKNA / 2.f - tekstCzas.getLocalBounds().width / 2.f,
+                                   ROZMIAR_OKNA / 3.0f - tekstCzas.getLocalBounds().height / 2.f);
 
-            std::stringstream zabiciStream;
-            zabiciStream << "Zabici wrogowie: " << liczbaZabitych;
-            tekstZabiciNaKoniec.setString(zabiciStream.str());
-            tekstZabiciNaKoniec.setPosition(ROZMIAR_OKNA / 2.f - tekstZabiciNaKoniec.getLocalBounds().width / 2.f,
-                                            ROZMIAR_OKNA / 1.8f - tekstZabiciNaKoniec.getLocalBounds().height / 2.f);
-        }
-        return;
-    }
+             std::stringstream rekordStream;
+             rekordStream << "Rekord: " << std::fixed << std::setprecision(2) << currentRecord << " s";
+             tekstRekord.setString(rekordStream.str());
+             tekstRekord.setPosition(ROZMIAR_OKNA / 2.f - tekstRekord.getLocalBounds().width / 2.f,
+                                     ROZMIAR_OKNA / 2.5f - tekstRekord.getLocalBounds().height / 2.f);
+
+             std::stringstream zabiciStream;
+             zabiciStream << "Zabici wrogowie: " << liczbaZabitych;
+             tekstZabiciNaKoniec.setString(zabiciStream.str());
+             tekstZabiciNaKoniec.setPosition(ROZMIAR_OKNA / 2.f - tekstZabiciNaKoniec.getLocalBounds().width / 2.f,
+                                             ROZMIAR_OKNA / 1.8f - tekstZabiciNaKoniec.getLocalBounds().height / 2.f);
+         }
+         return;
+     }
 
     bool left = false, right = false;
     for (int i = 0; i < 5; ++i) {

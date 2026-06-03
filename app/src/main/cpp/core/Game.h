@@ -32,6 +32,7 @@ private:
     sf::Music backgroundMusic;
     sf::Music startMusic;
     sf::Music endMusic;
+    bool isPlayingStartMusic; // true gdy gra startMusic, false gdy gra endMusic
     sf::Sound shootSound;
     sf::Sound enemyDeathSound;
     sf::Sound playerDeathSound;
