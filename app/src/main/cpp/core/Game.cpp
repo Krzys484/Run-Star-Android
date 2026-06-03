@@ -15,15 +15,15 @@ Game::Game() : state(GameState::StartMenu), trudno(false), liczbaZabitych(0), cu
     window.create(desktop, "RUNSTAR");
     window.setFramerateLimit(60);
 
-    sf::View view;
-    view.setSize(ROZMIAR_OKNA, ROZMIAR_OKNA);
-    view.setCenter(srodek);
-    auto screenWidth = static_cast<float>(desktop.width);
-    auto screenHeight = static_cast<float>(desktop.height);
-    float viewportWidth = screenHeight / screenWidth;
-    float viewportLeft = (1.0f - viewportWidth) / 2.0f;
-    view.setViewport(sf::FloatRect(viewportLeft, 0.0f, viewportWidth, 1.0f));
-    window.setView(view);
+     sf::View view;
+     view.setSize(ROZMIAR_OKNA, ROZMIAR_OKNA);
+     view.setCenter(srodek);
+     screenWidth = static_cast<float>(desktop.width);
+     screenHeight = static_cast<float>(desktop.height);
+     float viewportWidth = screenHeight / screenWidth;
+     float viewportLeft = (1.0f - viewportWidth) / 2.0f;
+     view.setViewport(sf::FloatRect(viewportLeft, 0.0f, viewportWidth, 1.0f));
+     window.setView(view);
 
     // 2. Ładowanie zasobów
     ResourceManager::getInstance().loadAll();
@@ -57,9 +57,28 @@ Game::Game() : state(GameState::StartMenu), trudno(false), liczbaZabitych(0), cu
     przekatna2[0] = sf::Vertex(sf::Vector2f(-ROZMIAR_OKNA, ROZMIAR_OKNA * 2), KOLOR_LINII_PROMIENISTYCH);
     przekatna2[1] = sf::Vertex(sf::Vector2f(ROZMIAR_OKNA * 2, -ROZMIAR_OKNA), KOLOR_LINII_PROMIENISTYCH);
 
-    backgroundSprite.setTexture(ResourceManager::getInstance().getTexture("background960"));
-    backgroundSprite.setScale(static_cast<float>(ROZMIAR_OKNA) / backgroundSprite.getTexture()->getSize().x,
-                              static_cast<float>(ROZMIAR_OKNA) / backgroundSprite.getTexture()->getSize().y);
+     backgroundSprite.setTexture(ResourceManager::getInstance().getTexture("background960"));
+     backgroundSprite.setScale(static_cast<float>(ROZMIAR_OKNA) / backgroundSprite.getTexture()->getSize().x,
+                               static_cast<float>(ROZMIAR_OKNA) / backgroundSprite.getTexture()->getSize().y);
+
+     // Inicjalizacja sprite'ów na paskami
+     float viewportWidthCalc = screenHeight / screenWidth;
+     float sidebarWidth = (screenWidth - (screenWidth * viewportWidthCalc)) / 2.0f;
+
+      sidebarLeftSprite.setTexture(ResourceManager::getInstance().getTexture("sidebar_left"));
+     sidebarLeftSprite.setPosition(0, 0);
+     sidebarLeftSprite.setScale(sidebarWidth / sidebarLeftSprite.getTexture()->getSize().x,
+                                screenHeight / sidebarLeftSprite.getTexture()->getSize().y);
+
+      // If user provided a right sidebar image, use it; otherwise fall back to STATEK_FRONT
+      if (ResourceManager::getInstance().hasTexture("sidebar_right")) {
+          sidebarRightSprite.setTexture(ResourceManager::getInstance().getTexture("sidebar_right"));
+      } else {
+          sidebarRightSprite.setTexture(ResourceManager::getInstance().getTexture("STATEK_FRONT"));
+      }
+      sidebarRightSprite.setPosition(screenWidth - sidebarWidth, 0);
+      sidebarRightSprite.setScale(sidebarWidth / sidebarRightSprite.getTexture()->getSize().x,
+                                  screenHeight / sidebarRightSprite.getTexture()->getSize().y);
 
     // 6. Inicjalizacja Stanu i UI
     state = GameState::StartMenu;
@@ -255,11 +274,19 @@ void Game::render() {
             drawDifficultySelect();
         } else if (state == GameState::GameOver) {
             drawGameOver();
-        }
-    }
+         }
+     }
 
-    window.display();
-}
+     // Rysowanie sprite'ów na paskami - przełączenie na pixel view
+     sf::View pixelView(sf::FloatRect(0, 0, screenWidth, screenHeight));
+     sf::View gameView = window.getView();
+     window.setView(pixelView);
+     window.draw(sidebarLeftSprite);
+     window.draw(sidebarRightSprite);
+     window.setView(gameView);
+
+     window.display();
+ }
 
 void Game::resetGame() {
     player = std::make_unique<Player>(srodek);

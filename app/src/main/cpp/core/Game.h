@@ -23,6 +23,7 @@ private:
     int liczbaZabitych;
     float currentRecord;
     sf::Vector2f srodek;
+    float screenWidth, screenHeight; // Rozmiary ekranu w pikselach
 
     std::unique_ptr<Player> player;
     std::unique_ptr<EnemyManager> enemyManager;
@@ -39,6 +40,7 @@ private:
 
     sf::Vertex osX[2], osY[2], przekatna1[2], przekatna2[2];
     sf::Sprite backgroundSprite;
+    sf::Sprite sidebarLeftSprite, sidebarRightSprite; // Grafiki na paskami
     sf::Clock gameClock;
 
     // UI elements

@@ -15,6 +15,7 @@ public:
     sf::Texture& getTexture(const std::string& name);
     sf::SoundBuffer& getSoundBuffer(const std::string& name);
     sf::Font& getFont();
+    bool hasTexture(const std::string& name);
 
 private:
     ResourceManager() = default;

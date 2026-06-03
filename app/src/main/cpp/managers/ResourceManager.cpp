@@ -19,6 +19,10 @@ bool ResourceManager::loadAll() {
     success &= loadTexture("explosion5", "images/explosion5.png");
     success &= loadTexture("background960", "images/background960.png");
     success &= loadTexture("background", "images/background.png");
+    // Dodatkowa grafika paska bocznego dodana przez uzytkownika (lewy pasek)
+    success &= loadTexture("sidebar_left", "images/sidebar_left.png");
+    // Opcjonalny prawy pasek - jeśli plik istnieje, zostanie załadowany, ale nie wpływa na sukces całości
+    loadTexture("sidebar_right", "images/sidebar_right.png");
     success &= loadTexture("wrog", "images/wrog.png");
 
     success &= loadSoundBuffer("shoot", "music/shoot.wav");
@@ -31,6 +35,10 @@ bool ResourceManager::loadAll() {
     }
 
     return success;
+}
+
+bool ResourceManager::hasTexture(const std::string& name) {
+    return textures.find(name) != textures.end();
 }
 
 bool ResourceManager::loadTexture(const std::string& name, const std::string& path) {
